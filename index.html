@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOIR — мужская парфюмерия</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #0a0a0a;
+  --surface: #111;
+  --surface2: #1a1a1a;
+  --border: #222;
+  --text: #ddd;
+  --text2: #666;
+  --accent: #c9a862;
+  --accent2: #a8893a;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Header */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(10,10,10,.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+
+.header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 18px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo { font-size: 22px; font-weight: 700; letter-spacing: 4px; text-transform: uppercase; }
+.logo span { color: var(--accent); }
+
+.cart-btn {
+  background: none;
+  border: none;
+  color: var(--text);
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  transition: all .2s;
+  letter-spacing: .5px;
+}
+.cart-btn:hover { border-color: var(--accent); color: var(--accent); }
+.cart-count {
+  background: var(--accent);
+  color: #000;
+  font-size: 11px;
+  font-weight: 700;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Hero */
+.hero {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 80px 24px 60px;
+  text-align: center;
+}
+.hero h1 { font-size: 42px; font-weight: 300; letter-spacing: 2px; margin-bottom: 12px; }
+.hero h1 strong { font-weight: 700; color: var(--accent); }
+.hero p { color: var(--text2); font-size: 16px; max-width: 500px; margin: 0 auto; }
+
+/* Catalog */
+.catalog { max-width: 1200px; margin: 0 auto; padding: 0 24px 80px; }
+
+.catalog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.catalog-header h2 { font-size: 13px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--text2); }
+
+.filters { display: flex; gap: 8px; }
+.filter-btn {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text2);
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all .2s;
+  letter-spacing: .5px;
+}
+.filter-btn:hover, .filter-btn.active { border-color: var(--accent); color: var(--accent); }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 24px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: all .3s;
+  display: flex;
+  flex-direction: column;
+}
+.card:hover { border-color: #333; transform: translateY(-2px); }
+
+.card-img {
+  width: 100%;
+  aspect-ratio: 1;
+  background: var(--surface2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.card-img svg {
+  width: 60%;
+  height: 60%;
+  opacity: .3;
+}
+
+.card-body { padding: 20px; flex: 1; display: flex; flex-direction: column; }
+.card-brand { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+.card-title { font-size: 16px; font-weight: 600; margin-bottom: 4px; line-height: 1.3; }
+.card-notes { font-size: 12px; color: var(--text2); margin-bottom: 12px; line-height: 1.4; }
+.card-price { font-size: 18px; font-weight: 700; margin-bottom: 16px; margin-top: auto; }
+.card-price small { font-size: 12px; color: var(--text2); font-weight: 400; }
+
+.add-btn {
+  width: 100%;
+  padding: 12px;
+  background: transparent;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .25s;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.add-btn:hover { background: var(--accent); color: #000; }
+.add-btn.in-cart { background: var(--accent); color: #000; border-color: var(--accent); }
+
+/* Modal */
+.overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.7);
+  backdrop-filter: blur(4px);
+  z-index: 200;
+  justify-content: flex-end;
+}
+.overlay.open { display: flex; }
+
+.cart-panel {
+  width: 420px;
+  max-width: 100vw;
+  background: var(--surface);
+  height: 100vh;
+  overflow-y: auto;
+  padding: 28px 24px;
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+}
+.cart-panel h3 { font-size: 18px; font-weight: 600; letter-spacing: 1px; margin-bottom: 8px; }
+.cart-panel .subtitle { color: var(--text2); font-size: 13px; margin-bottom: 24px; }
+
+.cart-items { flex: 1; overflow-y: auto; }
+.cart-item {
+  display: flex;
+  gap: 14px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+.cart-item-img {
+  width: 60px;
+  height: 60px;
+  background: var(--surface2);
+  border-radius: 8px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cart-item-img svg { width: 70%; height: 70%; opacity: .25; }
+.cart-item-info { flex: 1; }
+.cart-item-brand { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--accent); }
+.cart-item-title { font-size: 14px; font-weight: 600; }
+.cart-item-price { font-size: 14px; font-weight: 700; margin-top: 4px; }
+.cart-item-qty { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.qty-btn {
+  width: 28px; height: 28px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all .2s;
+}
+.qty-btn:hover { border-color: var(--accent); color: var(--accent); }
+.cart-item-remove {
+  background: none;
+  border: none;
+  color: var(--text2);
+  cursor: pointer;
+  font-size: 18px;
+  padding: 4px;
+  align-self: flex-start;
+  transition: color .2s;
+}
+.cart-item-remove:hover { color: #f44; }
+
+.cart-footer {
+  border-top: 1px solid var(--border);
+  padding-top: 20px;
+  margin-top: 20px;
+}
+.cart-total { display: flex; justify-content: space-between; font-size: 18px; font-weight: 700; margin-bottom: 16px; }
+.checkout-btn {
+  width: 100%;
+  padding: 14px;
+  background: var(--accent);
+  border: none;
+  color: #000;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity .2s;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.checkout-btn:hover { opacity: .85; }
+.checkout-btn:disabled { opacity: .3; cursor: default; }
+
+.empty-cart { text-align: center; padding: 40px 0; color: var(--text2); }
+.close-btn {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  background: none;
+  border: none;
+  color: var(--text);
+  font-size: 24px;
+  cursor: pointer;
+}
+
+/* Payment modal */
+.payment-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.8);
+  backdrop-filter: blur(8px);
+  z-index: 300;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+}
+.payment-overlay.open { display: flex; }
+
+.payment-modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 40px 32px 32px;
+  width: 440px;
+  max-width: 100%;
+  position: relative;
+}
+.payment-modal h3 { font-size: 20px; font-weight: 600; margin-bottom: 4px; }
+.payment-modal .subtitle { color: var(--text2); font-size: 13px; margin-bottom: 28px; }
+
+.form-group { margin-bottom: 18px; }
+.form-group label { display: block; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--text2); margin-bottom: 6px; }
+.form-group input {
+  width: 100%;
+  padding: 12px 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 14px;
+  transition: border-color .2s;
+  outline: none;
+}
+.form-group input:focus { border-color: var(--accent); }
+.form-row { display: flex; gap: 14px; }
+.form-row .form-group { flex: 1; }
+
+.pay-amount {
+  display: flex;
+  justify-content: space-between;
+  padding: 16px 0;
+  margin-top: 8px;
+  border-top: 1px solid var(--border);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.pay-btn {
+  width: 100%;
+  padding: 14px;
+  background: var(--accent);
+  border: none;
+  color: #000;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity .2s;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-top: 16px;
+}
+.pay-btn:hover { opacity: .85; }
+
+.success-msg {
+  display: none;
+  text-align: center;
+  padding: 30px 0;
+}
+.success-msg .icon {
+  font-size: 48px;
+  margin-bottom: 12px;
+}
+.success-msg h4 { font-size: 20px; margin-bottom: 6px; }
+.success-msg p { color: var(--text2); font-size: 14px; }
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 20px;
+  font-size: 13px;
+  opacity: 0;
+  transition: all .3s;
+  z-index: 400;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 600px) {
+  .hero h1 { font-size: 28px; }
+  .grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .card-body { padding: 14px; }
+  .card-title { font-size: 14px; }
+  .card-price { font-size: 15px; }
+  .card-notes { font-size: 11px; }
+  .add-btn { font-size: 11px; padding: 10px; }
+  .cart-panel { width: 100%; }
+  .catalog-header { flex-direction: column; gap: 12px; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">NOIR<span>.</span></div>
+    <button class="cart-btn" onclick="openCart()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      <span>Корзина</span>
+      <span class="cart-count" id="cartCount">0</span>
+    </button>
+  </div>
+</header>
+
+<section class="hero">
+  <h1>Выбери свой <strong>аромат</strong></h1>
+  <p>Оригинальная нишевая и селективная парфюмерия для мужчин. Бесплатная доставка от 5 000 ₽.</p>
+</section>
+
+<section class="catalog">
+  <div class="catalog-header">
+    <h2>Каталог</h2>
+    <div class="filters">
+      <button class="filter-btn active" data-filter="all">Все</button>
+      <button class="filter-btn" data-filter="древесные">Древесные</button>
+      <button class="filter-btn" data-filter="свежие">Свежие</button>
+      <button class="filter-btn" data-filter="восточные">Восточные</button>
+      <button class="filter-btn" data-filter="кожаные">Кожаные</button>
+    </div>
+  </div>
+  <div class="grid" id="productGrid"></div>
+</section>
+
+<!-- Cart overlay -->
+<div class="overlay" id="cartOverlay">
+  <div class="cart-panel">
+    <button class="close-btn" onclick="closeCart()">&times;</button>
+    <h3>Корзина</h3>
+    <p class="subtitle" id="cartSubtitle">Ваш выбор</p>
+    <div class="cart-items" id="cartItems">
+      <div class="empty-cart">Корзина пуста</div>
+    </div>
+    <div class="cart-footer" id="cartFooter" style="display:none">
+      <div class="cart-total">
+        <span>Итого</span>
+        <span id="cartTotal">0 ₽</span>
+      </div>
+      <button class="checkout-btn" onclick="openPayment()">Оформить заказ</button>
+    </div>
+  </div>
+</div>
+
+<!-- Payment modal -->
+<div class="payment-overlay" id="paymentOverlay">
+  <div class="payment-modal">
+    <button class="close-btn" onclick="closePayment()" style="top:16px;right:16px">&times;</button>
+    <div id="paymentForm">
+      <h3>Оплата</h3>
+      <p class="subtitle">Введите данные карты</p>
+      <div class="form-group">
+        <label>Номер карты</label>
+        <input type="text" id="cardNumber" placeholder="0000 0000 0000 0000" maxlength="19">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Срок</label>
+          <input type="text" id="cardExpiry" placeholder="ММ / ГГ" maxlength="7">
+        </div>
+        <div class="form-group">
+          <label>CVV</label>
+          <input type="text" id="cardCvv" placeholder="•••" maxlength="3">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Имя владельца</label>
+        <input type="text" id="cardName" placeholder="IVAN IVANOV">
+      </div>
+      <div class="pay-amount">
+        <span>К оплате</span>
+        <span id="payAmount">0 ₽</span>
+      </div>
+      <button class="pay-btn" onclick="processPayment()">Оплатить</button>
+    </div>
+    <div class="success-msg" id="successMsg">
+      <div class="icon">&#10003;</div>
+      <h4>Оплата прошла успешно</h4>
+      <p>Заказ оформлен. Код подтверждения отправлен на вашу почту.</p>
+      <button class="pay-btn" onclick="closeAll()" style="margin-top:20px">Готово</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const perfumes = [
+  { id:1, brand:'Creed', name:'Aventus', notes:'Ананас, бергамот, чёрная смородина, дубовый мох', price:37936, cat:'древесные', vol:'100 мл' },
+  { id:2, brand:'Dior', name:'Sauvage', notes:'Бергамот, амбра, перец, лаванда', price:12490, cat:'свежие', vol:'100 мл' },
+  { id:3, brand:'Chanel', name:'Bleu de Chanel', notes:'Грейпфрут, имбирь, сандал, ладан', price:14190, cat:'древесные', vol:'100 мл' },
+  { id:4, brand:'Hermès', name:'Terre d\'Hermès', notes:'Апельсин, перец, ветивер, кедр', price:13764, cat:'древесные', vol:'100 мл' },
+  { id:5, brand:'Tom Ford', name:'Tobacco Vanille', notes:'Табак, ваниль, какао, сухофрукты', price:28490, cat:'восточные', vol:'50 мл' },
+  { id:6, brand:'Acqua di Parma', name:'Colonia', notes:'Бергамот, лимон, розмарин, сандал', price:15890, cat:'свежие', vol:'100 мл' },
+  { id:7, brand:'Yves Saint Laurent', name:'La Nuit de L\'Homme', notes:'Кардамон, лаванда, кедр', price:11790, cat:'восточные', vol:'100 мл' },
+  { id:8, brand:'Prada', name:'L\'Homme', notes:'Ирис, амбра, нероли, мускус', price:11490, cat:'свежие', vol:'100 мл' },
+  { id:9, brand:'Jean Paul Gaultier', name:'Le Male', notes:'Мята, лаванда, ваниль, мускус', price:9690, cat:'восточные', vol:'125 мл' },
+  { id:10, brand:'Versace', name:'Eros', notes:'Мята, зелёное яблоко, лимон, кедр', price:8490, cat:'свежие', vol:'100 мл' },
+  { id:11, brand:'Dolce & Gabbana', name:'The One', notes:'Грейпфрут, базилик, табак, кедр', price:11690, cat:'восточные', vol:'100 мл' },
+  { id:12, brand:'Maison Margiela', name:'Jazz Club', notes:'Табак, ром, бобы тонка', price:14490, cat:'кожаные', vol:'100 мл' },
+  { id:13, brand:'Bvlgari', name:'Man In Black', notes:'Ром, ирис, кожа', price:11890, cat:'кожаные', vol:'100 мл' },
+  { id:14, brand:'Paco Rabanne', name:'Invictus', notes:'Грейпфрут, лавр, амбра', price:8290, cat:'свежие', vol:'100 мл' },
+  { id:15, brand:'Gucci', name:'Guilty Pour Homme', notes:'Лимон, лаванда, кедр', price:10590, cat:'древесные', vol:'90 мл' },
+  { id:16, brand:'Xerjoff', name:'Naxos', notes:'Лимон, лаванда, мёд, табак', price:26900, cat:'восточные', vol:'100 мл' },
+  { id:17, brand:'Amouage', name:'Interlude Man', notes:'Орегано, бергамот, ладан, кожа', price:35200, cat:'кожаные', vol:'100 мл' },
+  { id:18, brand:'Byredo', name:'Super Cedar', notes:'Кедр, роза, мускус', price:17800, cat:'древесные', vol:'100 мл' },
+  { id:19, brand:'Jo Malone', name:'Wood Sage & Sea Salt', notes:'Морская соль, шалфей, древесина', price:13490, cat:'свежие', vol:'100 мл' },
+  { id:20, brand:'Kilian', name:'Bamboo Harmony', notes:'Бергамот, чай, инжир, мускус', price:28900, cat:'свежие', vol:'100 мл' },
+];
+
+let cart = {};
+let activeFilter = 'all';
+
+function iconSVG() {
+  return '<svg viewBox="0 0 100 100" fill="none" stroke="#666" stroke-width=".8"><rect x="25" y="35" width="50" height="55" rx="4"/><rect x="30" y="35" width="40" height="12" rx="2"/><path d="M38 35v-8c0-6 6-10 12-10s12 4 12 10v8"/><path d="M43 55l14 14M57 55l-14 14" stroke-width="1.2"/></svg>';
+}
+
+function render() {
+  const items = activeFilter === 'all' ? perfumes : perfumes.filter(p => p.cat === activeFilter);
+  const grid = document.getElementById('productGrid');
+  grid.innerHTML = items.map(p => `
+    <div class="card">
+      <div class="card-img">${iconSVG()}</div>
+      <div class="card-body">
+        <div class="card-brand">${p.brand}</div>
+        <div class="card-title">${p.name}</div>
+        <div class="card-notes">${p.notes}</div>
+        <div class="card-price">${p.price.toLocaleString()} ₽ <small>${p.vol}</small></div>
+        <button class="add-btn${cart[p.id] ? ' in-cart' : ''}" onclick="toggleCart(${p.id})">${cart[p.id] ? 'В корзине' : 'Добавить'}</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleCart(id) {
+  if (cart[id]) {
+    delete cart[id];
+  } else {
+    cart[id] = { ...perfumes.find(p => p.id === id), qty: 1 };
+  }
+  render();
+  updateCartUI();
+  showToast(cart[id] ? 'Добавлено в корзину' : 'Удалено из корзины');
+}
+
+function updateCartUI() {
+  const count = Object.keys(cart).length;
+  document.getElementById('cartCount').textContent = count;
+  const container = document.getElementById('cartItems');
+  const footer = document.getElementById('cartFooter');
+  const total = document.getElementById('cartTotal');
+
+  if (count === 0) {
+    container.innerHTML = '<div class="empty-cart">Корзина пуста</div>';
+    footer.style.display = 'none';
+    return;
+  }
+  footer.style.display = 'block';
+
+  let sum = 0;
+  container.innerHTML = Object.values(cart).map(item => {
+    sum += item.price * item.qty;
+    return `
+      <div class="cart-item">
+        <div class="cart-item-img">${iconSVG()}</div>
+        <div class="cart-item-info">
+          <div class="cart-item-brand">${item.brand}</div>
+          <div class="cart-item-title">${item.name}</div>
+          <div class="cart-item-price">${(item.price * item.qty).toLocaleString()} ₽</div>
+          <div class="cart-item-qty">
+            <button class="qty-btn" onclick="changeQty(${item.id},-1)">−</button>
+            <span>${item.qty}</span>
+            <button class="qty-btn" onclick="changeQty(${item.id},1)">+</button>
+          </div>
+        </div>
+        <button class="cart-item-remove" onclick="removeFromCart(${item.id})">&times;</button>
+      </div>`;
+  }).join('');
+
+  total.textContent = sum.toLocaleString() + ' ₽';
+  document.getElementById('cartSubtitle').textContent = count + ' ' + wordEnd(count, ['товар', 'товара', 'товаров']);
+}
+
+function wordEnd(n, forms) {
+  n = Math.abs(n) % 100;
+  const n1 = n % 10;
+  if (n > 10 && n < 20) return forms[2];
+  if (n1 > 1 && n1 < 5) return forms[1];
+  if (n1 === 1) return forms[0];
+  return forms[2];
+}
+
+function changeQty(id, delta) {
+  if (!cart[id]) return;
+  cart[id].qty = Math.max(1, cart[id].qty + delta);
+  updateCartUI();
+}
+
+function removeFromCart(id) {
+  delete cart[id];
+  render();
+  updateCartUI();
+  showToast('Удалено из корзины');
+}
+
+function openCart() { document.getElementById('cartOverlay').classList.add('open'); updateCartUI(); }
+function closeCart() { document.getElementById('cartOverlay').classList.remove('open'); }
+function openPayment() {
+  const total = Object.values(cart).reduce((s, i) => s + i.price * i.qty, 0);
+  document.getElementById('payAmount').textContent = total.toLocaleString() + ' ₽';
+  document.getElementById('paymentOverlay').classList.add('open');
+  document.getElementById('successMsg').style.display = 'none';
+  document.getElementById('paymentForm').style.display = 'block';
+}
+function closePayment() { document.getElementById('paymentOverlay').classList.remove('open'); }
+function closeAll() { closePayment(); closeCart(); }
+
+function processPayment() {
+  const num = document.getElementById('cardNumber').value.trim();
+  if (num.length < 16) { showToast('Введите корректный номер карты'); return; }
+  document.getElementById('paymentForm').style.display = 'none';
+  document.getElementById('successMsg').style.display = 'block';
+  cart = {};
+  render();
+  updateCartUI();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._to);
+  t._to = setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// Card formatting
+document.getElementById('cardNumber')?.addEventListener('input', e => {
+  let v = e.target.value.replace(/\D/g, '').slice(0,16);
+  e.target.value = v.replace(/(.{4})/g, '$1 ').trim();
+});
+document.getElementById('cardExpiry')?.addEventListener('input', e => {
+  let v = e.target.value.replace(/\D/g, '').slice(0,4);
+  if (v.length > 2) v = v.slice(0,2) + ' / ' + v.slice(2);
+  e.target.value = v;
+});
+document.getElementById('cardCvv')?.addEventListener('input', e => {
+  e.target.value = e.target.value.replace(/\D/g, '').slice(0,3);
+});
+
+// Filters
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelector('.filter-btn.active')?.classList.remove('active');
+    btn.classList.add('active');
+    activeFilter = btn.dataset.filter;
+    render();
+  });
+});
+
+render();
+</script>
+</body>
+</html>
